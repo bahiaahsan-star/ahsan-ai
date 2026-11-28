@@ -1,0 +1,161 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>AHSAN AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#101827;color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:18px;background:#19263a;
+ display:flex;align-items:center;gap:12px;
+ border-bottom:1px solid #34445b;
+}
+.logo{
+ background:#3159a5;padding:12px;
+ border-radius:13px;font-weight:bold;
+}
+main{max-width:750px;margin:auto;padding:20px}
+h1{font-size:27px}
+.sub{color:#aab8cc}
+.tools{
+ display:grid;grid-template-columns:1fr 1fr;
+ gap:12px;margin:25px 0;
+}
+.tool{
+ padding:18px;background:#1c2b40;
+ border:1px solid #34445b;
+ border-radius:14px;color:white;
+ font-size:16px;
+}
+#chat{
+ min-height:180px;max-height:45vh;
+ overflow:auto;margin:15px 0;
+}
+.msg{
+ background:#1c2b40;padding:13px;
+ border-radius:12px;margin:10px 0;
+ white-space:pre-wrap;
+}
+.user{background:#3159a5}
+form{display:flex;gap:8px}
+input{
+ flex:1;min-width:0;padding:15px;
+ border:1px solid #45566d;
+ border-radius:12px;background:#1c2b40;
+ color:white;font-size:16px;
+}
+button{
+ padding:13px;border:0;border-radius:12px;
+ background:#3975df;color:white;font-weight:bold;
+}
+footer{text-align:center;color:#91a0b5;padding:25px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">AI</div>
+ <div>
+  <strong>AHSAN AI</strong>
+  <div class="sub">Your personal AI assistant</div>
+ </div>
+</header>
+
+<main>
+ <h1>Hello! Welcome to AHSAN AI</h1>
+ <p class="sub">What would you like to create today?</p>
+
+ <div class="tools">
+  <button class="tool" onclick="mode('chat')">💬 AI Chat</button>
+  <button class="tool" onclick="mode('image')">🎨 AI Images</button>
+  <button class="tool" onclick="mode('video')">🎬 AI Videos</button>
+  <button class="tool" onclick="mode('voice')">🎙️ AI Voice</button>
+ </div>
+
+ <div id="chat">
+  <div class="msg">
+   Hello! I am AHSAN AI.
+   Ask me anything!
+  </div>
+ </div>
+
+ <form id="form">
+  <input id="prompt" placeholder="Ask AHSAN AI..." required>
+  <button type="submit">Send</button>
+ </form>
+ <p class="sub" id="status"></p>
+</main>
+
+<footer>AHSAN AI © 2026</footer>
+
+<script>
+let currentMode="chat";
+
+function mode(m){
+ currentMode=m;
+ const messages={
+  chat:"Ask me anything...",
+  image:"Describe the image you want...",
+  video:"Describe the video you want...",
+  voice:"Write something to read aloud..."
+ };
+ document.getElementById("prompt").placeholder=messages[m];
+}
+
+function addMessage(text,type){
+ const box=document.createElement("div");
+ box.className="msg "+type;
+ box.textContent=text;
+ document.getElementById("chat").appendChild(box);
+ box.scrollIntoView({behavior:"smooth"});
+}
+
+document.getElementById("form").addEventListener("submit",
+ async function(e){
+  e.preventDefault();
+  const input=document.getElementById("prompt");
+  const question=input.value.trim();
+  if(!question)return;
+
+  addMessage(question,"user");
+  input.value="";
+
+  if(currentMode!=="chat"){
+   addMessage(
+    currentMode.toUpperCase()+
+    " feature will be connected in the next stage.",
+    ""
+   );
+   return;
+  }
+
+  const status=document.getElementById("status");
+  status.textContent="AHSAN AI is thinking...";
+
+  try{
+   const response=await fetch("/api/chat",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({message:question})
+   });
+   if(!response.ok)throw new Error("AI service unavailable");
+   const data=await response.json();
+   addMessage(data.reply,"");
+  }catch(error){
+   addMessage(
+    "AI connection is not ready yet. Please configure the secure AI server.",
+    ""
+   );
+  }
+  status.textContent="";
+ });
+</script>
+</body>
+  </html>
+  
