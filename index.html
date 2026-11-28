@@ -5,110 +5,260 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101827">
+<meta name="description" content="AHSAN AI - Your personal AI assistant">
 <title>AHSAN AI</title>
+
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;background:#101827;color:white;
+ margin:0;
+ background:#101827;
+ color:white;
  font-family:Arial,sans-serif;
 }
 header{
- padding:18px;background:#19263a;
- display:flex;align-items:center;gap:12px;
+ height:75px;
+ padding:12px 18px;
+ background:#1c2b40;
+ display:flex;
+ align-items:center;
+ gap:12px;
  border-bottom:1px solid #34445b;
+ position:sticky;
+ top:0;
+ z-index:5;
 }
 .logo{
- background:#3159a5;padding:12px;
- border-radius:13px;font-weight:bold;
+ width:48px;height:48px;
+ background:#3159a5;
+ border-radius:14px;
+ display:grid;place-items:center;
+ font-size:21px;font-weight:bold;
 }
-main{max-width:750px;margin:auto;padding:20px}
-h1{font-size:27px}
-.sub{color:#aab8cc}
+.brand{font-size:20px;font-weight:bold}
+.subtitle{font-size:12px;color:#aab8cc;margin-top:4px}
+.online{margin-left:auto;color:#65d995;font-size:12px}
+main{
+ max-width:760px;
+ margin:auto;
+ padding:22px 18px 35px;
+}
+h1{font-size:27px;line-height:1.3}
+.muted{color:#aab8cc;line-height:1.5}
 .tools{
- display:grid;grid-template-columns:1fr 1fr;
- gap:12px;margin:25px 0;
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+ margin:25px 0;
 }
 .tool{
- padding:18px;background:#1c2b40;
+ min-height:90px;
+ background:#1c2b40;
  border:1px solid #34445b;
- border-radius:14px;color:white;
+ border-radius:17px;
+ color:white;
  font-size:16px;
+ font-weight:bold;
+ cursor:pointer;
 }
+.tool.active{
+ border:2px solid #5791ff;
+ background:#243b5c;
+}
+.panel{
+ background:#1c2b40;
+ border:1px solid #34445b;
+ border-radius:17px;
+ padding:17px;
+ margin:16px 0;
+}
+.panel h2{font-size:19px;margin:0 0 12px}
 #chat{
- min-height:180px;max-height:45vh;
- overflow:auto;margin:15px 0;
+ height:300px;
+ overflow-y:auto;
+ padding:8px 0;
 }
 .msg{
- background:#1c2b40;padding:13px;
- border-radius:12px;margin:10px 0;
+ background:#293b53;
+ border-radius:14px;
+ padding:13px;
+ margin:10px 0;
  white-space:pre-wrap;
+ overflow-wrap:anywhere;
+ line-height:1.5;
 }
-.user{background:#3159a5}
-form{display:flex;gap:8px}
-input{
- flex:1;min-width:0;padding:15px;
+.msg.user{background:#3159a5}
+.msg.error{background:#59303a}
+form{
+ display:flex;
+ gap:8px;
+ margin-top:12px;
+}
+input,textarea{
+ width:100%;
+ min-width:0;
+ padding:15px;
  border:1px solid #45566d;
- border-radius:12px;background:#1c2b40;
- color:white;font-size:16px;
+ border-radius:13px;
+ background:#101827;
+ color:white;
+ font-size:16px;
 }
+textarea{resize:vertical;min-height:90px}
 button{
- padding:13px;border:0;border-radius:12px;
- background:#3975df;color:white;font-weight:bold;
+ border:0;
+ border-radius:12px;
+ background:#3975df;
+ color:white;
+ padding:13px 18px;
+ font-size:15px;
+ font-weight:bold;
+ cursor:pointer;
 }
-footer{text-align:center;color:#91a0b5;padding:25px}
+button:disabled{opacity:.5}
+.action{width:100%;margin-top:12px}
+.hidden{display:none}
+footer{
+ text-align:center;
+ color:#91a0b5;
+ font-size:12px;
+ padding:25px;
+}
+@media(max-width:360px){
+ main{padding:15px 12px}
+ .tool{font-size:14px}
+ h1{font-size:23px}
+}
 </style>
 </head>
+
 <body>
 <header>
  <div class="logo">AI</div>
  <div>
-  <strong>AHSAN AI</strong>
-  <div class="sub">Your personal AI assistant</div>
+  <div class="brand">AHSAN AI</div>
+  <div class="subtitle">Your personal AI assistant</div>
  </div>
+ <div class="online">● Ready</div>
 </header>
 
 <main>
  <h1>Hello! Welcome to AHSAN AI</h1>
- <p class="sub">What would you like to create today?</p>
+ <p class="muted">
+ Your personal assistant for questions, creativity and ideas.
+ </p>
 
  <div class="tools">
-  <button class="tool" onclick="mode('chat')">💬 AI Chat</button>
-  <button class="tool" onclick="mode('image')">🎨 AI Images</button>
-  <button class="tool" onclick="mode('video')">🎬 AI Videos</button>
-  <button class="tool" onclick="mode('voice')">🎙️ AI Voice</button>
+  <button class="tool active" onclick="setMode('chat',this)">
+   💬 AI Chat
+  </button>
+  <button class="tool" onclick="setMode('image',this)">
+   🎨 AI Images
+  </button>
+  <button class="tool" onclick="setMode('video',this)">
+   🎬 AI Videos
+  </button>
+  <button class="tool" onclick="setMode('voice',this)">
+   🎙️ AI Voice
+  </button>
  </div>
 
- <div id="chat">
-  <div class="msg">
-   Hello! I am AHSAN AI.
-   Ask me anything!
+ <section id="chatPanel" class="panel">
+  <h2>💬 Chat with AHSAN AI</h2>
+  <div id="chat">
+   <div class="msg">
+    Hello! I am AHSAN AI.
+    How can I help you today?
+   </div>
   </div>
- </div>
 
- <form id="form">
-  <input id="prompt" placeholder="Ask AHSAN AI..." required>
-  <button type="submit">Send</button>
- </form>
- <p class="sub" id="status"></p>
+  <form id="chatForm">
+   <input id="prompt"
+    placeholder="Ask anything..."
+    maxlength="1500" required>
+   <button id="sendBtn">Send</button>
+  </form>
+  <p class="muted" id="chatStatus"></p>
+ </section>
+
+ <section id="imagePanel" class="panel hidden">
+  <h2>🎨 AI Image Creator</h2>
+  <p class="muted">
+   Describe the image you want to create.
+  </p>
+  <textarea id="imagePrompt"
+   placeholder="Example: A beautiful futuristic city..."></textarea>
+  <button class="action" onclick="notConnected('Image')">
+   Generate Image
+  </button>
+  <p class="muted" id="imageStatus">
+   Image generation service needs to be connected.
+  </p>
+ </section>
+
+ <section id="videoPanel" class="panel hidden">
+  <h2>🎬 AI Video Maker</h2>
+  <p class="muted">
+   Write your video idea. A video generation provider
+   will be connected in a later step.
+  </p>
+  <textarea id="videoPrompt"
+   placeholder="Example: A cinematic view of mountains at sunrise..."></textarea>
+  <button class="action" onclick="notConnected('Video')">
+   Generate Video
+  </button>
+  <p class="muted" id="videoStatus">
+   Video generation service needs to be connected.
+  </p>
+ </section>
+
+ <section id="voicePanel" class="panel hidden">
+  <h2>🎙️ AI Voice Assistant</h2>
+  <p class="muted">
+   Write text and let your browser read it aloud.
+  </p>
+  <textarea id="voiceText"
+   placeholder="Write something to speak..."></textarea>
+  <button class="action" onclick="speakText()">
+   🔊 Speak Text
+  </button>
+  <button class="action" onclick="stopSpeech()">
+   Stop Voice
+  </button>
+ </section>
+
+ <p class="muted" style="text-align:center">
+  AHSAN AI • Your ideas, your AI
+ </p>
 </main>
 
-<footer>AHSAN AI © 2026</footer>
+<footer>
+ AHSAN AI © 2026
+</footer>
 
 <script>
-let currentMode="chat";
+const API_URL = "";
 
-function mode(m){
- currentMode=m;
- const messages={
-  chat:"Ask me anything...",
-  image:"Describe the image you want...",
-  video:"Describe the video you want...",
-  voice:"Write something to read aloud..."
- };
- document.getElementById("prompt").placeholder=messages[m];
+let currentMode = "chat";
+
+function setMode(mode,button){
+ currentMode = mode;
+
+ document.querySelectorAll(".tool")
+ .forEach(b=>b.classList.remove("active"));
+
+ button.classList.add("active");
+
+ ["chat","image","video","voice"].forEach(name=>{
+  document.getElementById(name+"Panel")
+   .classList.toggle("hidden",name!==mode);
+ });
 }
 
-function addMessage(text,type){
+function addMessage(text,type=""){
  const box=document.createElement("div");
  box.className="msg "+type;
  box.textContent=text;
@@ -116,46 +266,87 @@ function addMessage(text,type){
  box.scrollIntoView({behavior:"smooth"});
 }
 
-document.getElementById("form").addEventListener("submit",
- async function(e){
-  e.preventDefault();
-  const input=document.getElementById("prompt");
-  const question=input.value.trim();
-  if(!question)return;
+function notConnected(feature){
+ alert(feature+
+ " generation is not connected yet. We will connect its AI service in the next stage.");
+}
 
-  addMessage(question,"user");
-  input.value="";
+document.getElementById("chatForm")
+.addEventListener("submit",async function(e){
+ e.preventDefault();
 
-  if(currentMode!=="chat"){
-   addMessage(
-    currentMode.toUpperCase()+
-    " feature will be connected in the next stage.",
-    ""
-   );
-   return;
-  }
+ const input=document.getElementById("prompt");
+ const send=document.getElementById("sendBtn");
+ const status=document.getElementById("chatStatus");
+ const question=input.value.trim();
 
-  const status=document.getElementById("status");
-  status.textContent="AHSAN AI is thinking...";
+ if(!question)return;
 
-  try{
-   const response=await fetch("/api/chat",{
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({message:question})
-   });
-   if(!response.ok)throw new Error("AI service unavailable");
-   const data=await response.json();
-   addMessage(data.reply,"");
-  }catch(error){
-   addMessage(
-    "AI connection is not ready yet. Please configure the secure AI server.",
-    ""
-   );
-  }
+ addMessage(question,"user");
+ input.value="";
+
+ if(!API_URL){
+  addMessage(
+   "Your AHSAN AI interface is ready! The secure AI server has not been connected yet.",
+   "error"
+  );
+  return;
+ }
+
+ send.disabled=true;
+ status.textContent="AHSAN AI is thinking...";
+
+ try{
+  const response=await fetch(API_URL,{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({message:question})
+  });
+
+  if(!response.ok)throw new Error("Connection failed");
+
+  const data=await response.json();
+  addMessage(data.reply||"No response received.");
+ }catch(error){
+  addMessage("AI connection error. Please try again.","error");
+ }finally{
+  send.disabled=false;
   status.textContent="";
+ }
+});
+
+function speakText(){
+ const text=document.getElementById("voiceText").value.trim();
+
+ if(!text){
+  alert("Please write some text first.");
+  return;
+ }
+
+ if(!("speechSynthesis" in window)){
+  alert("Voice is not supported in this browser.");
+  return;
+ }
+
+ const speech=new SpeechSynthesisUtterance(text);
+ speech.lang="en-US";
+ speechSynthesis.speak(speech);
+}
+
+function stopSpeech(){
+ if("speechSynthesis" in window){
+  speechSynthesis.cancel();
+ }
+}
+
+// Register the offline service worker
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("./sw.js")
+   .catch(error=>console.log("Offline setup:",error));
  });
+}
 </script>
 </body>
-  </html>
-  
+ </html>
+ 
